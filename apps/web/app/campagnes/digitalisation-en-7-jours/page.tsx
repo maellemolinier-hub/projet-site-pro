@@ -5,6 +5,10 @@ import {
   campaignIndexTitle,
   campaignIndexDescription,
   baseUrl,
+  offerPrice,
+  offerInstallments,
+  contactPhone,
+  contactEmail,
 } from "./data";
 import Link from "next/link";
 
@@ -69,10 +73,14 @@ export default function CampaignIndexPage() {
         </nav>
 
         <h1 className="text-4xl font-bold text-gray-900 mb-4">Digitalisation en 7 jours</h1>
-        <p className="text-lg text-gray-600 mb-12">
+        <p className="text-lg text-gray-600 mb-6">
           Site web sur-mesure + fiche Google Business optimisée. Pour artisans et TPE
-          à Grasse et en PACA. Coût unique, délai garanti.
+          à Grasse et en PACA. Tu restes propriétaire de tout.
         </p>
+
+        <OfferBox />
+
+        <h2 className="text-2xl font-bold text-gray-900 mt-12 mb-6">Les 7 jours, étape par étape</h2>
 
         <div className="space-y-6">
           {campaignDays.map((day) => (
@@ -93,7 +101,41 @@ export default function CampaignIndexPage() {
             </article>
           ))}
         </div>
+
+        <div className="mt-12">
+          <OfferBox />
+        </div>
       </div>
     </main>
+  );
+}
+
+function OfferBox() {
+  return (
+    <section className="rounded-lg border border-gray-200 bg-gray-50 p-6">
+      <p className="text-3xl font-bold text-gray-900">{offerPrice}</p>
+      <p className="text-gray-600 mb-4">{offerInstallments} · paiement unique, pas d'abonnement</p>
+      <ul className="text-gray-700 mb-6 space-y-1">
+        <li>✓ Site professionnel jusqu'à 5 pages, adapté au mobile</li>
+        <li>✓ Fiche Google Business créée ou optimisée</li>
+        <li>✓ Nom de domaine et hébergement la première année</li>
+        <li>✓ Garantie 7 jours : en retard de notre fait, on te rembourse 20 %</li>
+      </ul>
+      <div className="flex flex-wrap gap-3">
+        <Link
+          href="/contact-entreprise"
+          className="rounded-md bg-gray-900 px-5 py-3 font-medium text-white hover:bg-gray-700"
+        >
+          Réserver un appel de 15 min
+        </Link>
+        <a
+          href={`tel:+33${contactPhone.replace(/\s/g, "").slice(1)}`}
+          className="rounded-md border border-gray-300 px-5 py-3 font-medium text-gray-900 hover:bg-white"
+        >
+          Appeler le {contactPhone}
+        </a>
+      </div>
+      <p className="mt-3 text-sm text-gray-500">Ou écris à {contactEmail}</p>
+    </section>
   );
 }

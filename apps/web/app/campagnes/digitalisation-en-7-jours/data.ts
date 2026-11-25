@@ -15,8 +15,12 @@ export const campaignTitle = "Digitalisation en 7 jours";
 export const campaignIndexTitle =
   "Digitalisation en 7 jours — Site web + fiche Google | Cap Entreprendre France";
 export const campaignIndexDescription =
-  "Digitalisation en 7 jours : site web sur-mesure + fiche Google Business optimisée. Pour artisans et TPE à Grasse et en PACA. Coût unique, délai garanti.";
+  "Digitalisation en 7 jours : site web sur-mesure + fiche Google Business optimisée. Pour artisans et TPE à Grasse et en PACA. 999 €, payable en 3 fois, mise en ligne garantie en 7 jours.";
 export const baseUrl = "https://cap-entreprendre-france.fr";
+export const offerPrice = "999 €";
+export const offerInstallments = "ou 3 × 333 € sans frais";
+export const contactPhone = "07 80 85 85 58";
+export const contactEmail = "contact@cap-entreprendre-france.fr";
 
 export const campaignDays: CampaignDay[] = [
   {
@@ -84,7 +88,7 @@ export const campaignDays: CampaignDay[] = [
     description:
       "Jour 5 : création et optimisation de ta fiche Google Business avec photos, horaires et avis. Digitalisation en 7 jours par Cap Entreprendre France, Grasse.",
     content:
-      "On crée ou optimise ta fiche Google Business. Photos, horaires, zone d'intervention, description de tes services, collecte d'avis clients. C'est la chose numéro un qui fait que tu apparaîs dans les recherches locales. Une fiche Google optimisée augmente ta visibilité de 70 %.",
+      "On crée ou optimise ta fiche Google Business. Photos, horaires, zone d'intervention, description de tes services, collecte d'avis clients. C'est ce qui te fait apparaître dans les recherches locales et sur Google Maps quand un client cherche ton métier près de chez lui.",
     datePublished: "2026-09-18T08:00:00+02:00",
     ogImage: "/og-image.png",
   },

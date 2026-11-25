@@ -3,14 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { campaignDays, campaignSlug, getDayBySlug, baseUrl } from "../data";
 
-type Params = { params: { slug: string } };
+type Params = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
   return campaignDays.map((day) => ({ slug: day.slug }));
 }
 
-export function generateMetadata({ params }: Params): Metadata {
-  const day = getDayBySlug(params.slug);
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { slug } = await params;
+  const day = getDayBySlug(slug);
   if (!day) return {};
 
   const canonical = `${baseUrl}/campagnes/${campaignSlug}/${day.slug}`;
@@ -82,12 +83,13 @@ function buildBreadcrumbJsonLd(slug: string) {
   };
 }
 
-export default function CampaignDayPage({ params }: Params) {
-  const day = getDayBySlug(params.slug);
+export default async function CampaignDayPage({ params }: Params) {
+  const { slug } = await params;
+  const day = getDayBySlug(slug);
   if (!day) notFound();
 
-  const articleJsonLd = buildArticleJsonLd(params.slug);
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd(params.slug);
+  const articleJsonLd = buildArticleJsonLd(slug);
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd(slug);
 
   return (
     <main className="min-h-screen bg-white">
@@ -139,6 +141,13 @@ export default function CampaignDayPage({ params }: Params) {
             <p className="text-gray-700 leading-relaxed">{day.content}</p>
           </div>
         </article>
+
+        <div className="mt-12 rounded-lg border border-gray-200 bg-gray-50 p-6">
+          <p className="font-semibold text-gray-900">Site + fiche Google en 7 jours : 999 € (ou 3 × 333 €)</p>
+          <Link href="/contact-entreprise" className="mt-3 inline-block rounded-md bg-gray-900 px-5 py-3 font-medium text-white hover:bg-gray-700">
+            Réserver un appel de 15 min
+          </Link>
+        </div>
 
         <div className="mt-12 border-t border-gray-200 pt-8">
           <Link
