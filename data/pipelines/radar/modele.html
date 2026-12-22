@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar vendeurs</title>
+<style>
+:root{--marque:#4449e7;--nuit:#1c1b4f;--fond:#f5f6fb;--carte:#fff;--texte:#1d1e33;--doux:#5d6079;--trait:#e1e3ef;--rouge:#c62f3b;--orange:#b84a00;--jaune:#7d6200}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 Inter,system-ui,sans-serif;background:var(--fond);color:var(--texte)}
+header{background:var(--nuit);color:#fff;padding:28px 20px 24px}main{max-width:1020px;margin:auto}header>div{max-width:980px;margin:auto}
+h1{margin:0;font-size:1.75rem;line-height:1.2}header p{margin:6px 0 0;color:#cfd2f3}
+main{padding:20px}.chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.chiffres button{all:unset;box-sizing:border-box;cursor:pointer;background:var(--carte);border:2px solid var(--trait);border-radius:12px;padding:14px 16px}
+.chiffres button[aria-pressed=true]{border-color:var(--marque)}.chiffres b{display:block;font-size:1.75rem;line-height:1.2}.chiffres span{color:var(--doux);font-size:.9rem}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--marque);outline-offset:2px}
+.filtres{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.filtres input,.filtres select,.filtres button,.suivi{font:inherit;padding:9px 12px;border:1px solid var(--trait);border-radius:8px;background:#fff;color:var(--texte);min-height:44px}
+.filtres input[type=search]{flex:1 1 200px;min-width:0}.filtres label{display:flex;align-items:center;gap:8px;min-height:44px}
+.filtres button{background:var(--marque);border-color:var(--marque);color:#fff;font-weight:600;cursor:pointer}
+#total{color:var(--doux);margin:0 0 10px}ul{list-style:none;padding:0;margin:0}
+.al{background:var(--carte);border:1px solid var(--trait);border-radius:12px;padding:16px;margin-bottom:10px;display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:start}
+.al.fait{opacity:.6}.al h2{font-size:1.08rem;margin:2px 0 4px;overflow-wrap:anywhere}.al p{margin:0;color:var(--doux);font-size:.94rem;overflow-wrap:anywhere}.al a{color:var(--marque)}
+.type{font-size:.86rem;font-weight:700}.sci .type{color:var(--rouge)}.maison .type{color:var(--orange)}.appartement .type{color:var(--jaune)}
+.neuf{background:var(--marque);color:#fff;border-radius:6px;padding:1px 7px;font-size:.78rem;margin-left:6px}.g{color:var(--rouge);font-weight:600}
+#plus{display:block;margin:16px auto;font:inherit;padding:11px 20px;border:1px solid var(--marque);color:var(--marque);background:#fff;border-radius:8px;cursor:pointer}
+aside{margin-top:24px;padding-top:16px;border-top:1px solid var(--trait);color:var(--doux);font-size:.92rem}[hidden]{display:none!important}
+@media(max-width:620px){.chiffres{gap:8px}.chiffres button{padding:10px}.chiffres b{font-size:1.4rem}.chiffres span{font-size:.8rem;display:block;line-height:1.3}.al{grid-template-columns:1fr}.suivi{width:100%;margin-top:8px}}
+</style></head><body>
+<header><div><h1 id="titre"></h1><p id="maj"></p></div></header>
+<main><div class="chiffres" id="chiffres"></div>
+<div class="filtres"><input type="search" id="q" placeholder="Rue ou nom de SCI" aria-label="Rechercher une rue ou une SCI">
+<select id="cp" aria-label="Code postal"><option value="">Tous les secteurs</option></select>
+<select id="st" aria-label="Suivi"><option value="">Tous les suivis</option></select>
+<label><input type="checkbox" id="g"> Classés G</label><label id="ln"><input type="checkbox" id="n"> Nouveaux</label><button id="csv">Exporter vers Excel</button></div>
+<p id="total" aria-live="polite"></p><ul id="liste"></ul><button id="plus">Afficher plus</button><aside id="notes"></aside></main>
+<script>
+const D=/*DONNEES*/null;
+const $=i=>document.getElementById(i),T={sci:["🔴","SCI dissoutes","SCI dissoute"],maison:["🟠","Maisons","Maison"],appartement:["🟡","Appartements","Appartement"]};
+const SUIVIS=["À traiter","Courrier déposé","A répondu","Rendez-vous pris","Mandat signé","Écarté"];
+const fr=d=>d?d.split("-").reverse().join("/"):"";
+let suivi={};try{suivi=JSON.parse(localStorage.getItem("radar-suivi")||"{}")}catch(e){}
+let type="",max=40;const etat=s=>suivi[s.id]||SUIVIS[0];
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const lien=(h,x)=>{const a=el("a","",x);a.href=h;a.target="_blank";a.rel="noopener";return a};
+const carte=a=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(a+(/toulouse/i.test(a)?"":", "+D.ville));
+$("titre").textContent="Radar vendeurs, "+D.ville;
+$("maj").textContent=`Mis à jour le ${fr(D.genere)}. Diagnostics publiés jusqu’au ${fr(D.dernierDpe)}.`;
+[...new Set(D.signaux.map(s=>s.cp).filter(Boolean))].sort().forEach(c=>$("cp").add(new Option(c,c)));
+SUIVIS.forEach(s=>$("st").add(new Option(s,s)));$("ln").hidden=!D.signaux.some(s=>s.nouveau);
+for(const k in T){const b=el("button");b.append(el("b","",T[k][0]+" "+D.signaux.filter(s=>s.signal===k).length),el("span","",T[k][1]));b.setAttribute("aria-pressed","false");
+b.onclick=()=>{type=type===k?"":k;[...$("chiffres").children].forEach((x,i)=>x.setAttribute("aria-pressed",Object.keys(T)[i]===type));max=40;rendre()};$("chiffres").append(b)}
+function filtre(){const q=$("q").value.trim().toLowerCase();return D.signaux.filter(s=>(!type||s.signal===type)&&(!$("cp").value||!s.cp||s.cp===$("cp").value)&&(!$("st").value||etat(s)===$("st").value)&&(!$("g").checked||s.note==="G")&&(!$("n").checked||s.nouveau)&&(!q||[s.adresse,s.nom,...(s.biens||[]).map(b=>b.adresse)].join(" ").toLowerCase().includes(q)))}
+function rendre(){const l=filtre();$("total").textContent=l.length?`${l.length} alerte${l.length>1?"s":""}`:"Aucune alerte avec ces filtres. Retirez-en un pour élargir.";$("liste").replaceChildren();
+for(const s of l.slice(0,max)){const li=el("li",`al ${s.signal}${etat(s)==="Écarté"?" fait":""}`),g=el("div"),t=el("div","type",`${T[s.signal][0]} ${T[s.signal][2]}`);if(s.nouveau)t.append(el("span","neuf","Nouveau"));
+g.append(t,el("h2","",s.signal==="sci"?s.nom:s.adresse));
+if(s.signal==="sci"){if($("cp").value)g.append(el("p","","Secteur non précisé dans les données"));s.biens.slice(0,8).forEach(b=>{const p=el("p");p.append(lien(carte(b.adresse),b.adresse),` (${b.locaux} ${b.locaux>1?"locaux":"local"})`);g.append(p)});if(s.biens.length>8)g.append(el("p","",`et ${s.biens.length-8} autres adresses`));
+if(s.liquidateur)g.append(el("p","","Liquidateur : "+s.liquidateur));if(s.siege)g.append(el("p","","Courrier à : "+s.siege));const p=el("p","",`Dissolution publiée le ${fr(s.date)}. `);if(/^https:/.test(s.lien))p.append(lien(s.lien,"Voir l’annonce officielle"));g.append(p)}
+else{const p=el("p","",[s.surface?Math.round(s.surface)+" m²":"","Note "+s.note,"Diagnostic du "+fr(s.date)].filter(Boolean).join(", ")+". ");p.append(lien(carte(s.adresse),"Voir sur la carte"));g.append(p);if(s.note==="G")g.append(el("p","g",s.raisons[1]))}
+const c=el("select","suivi");c.setAttribute("aria-label","Suivi de "+(s.nom||s.adresse));SUIVIS.forEach(x=>c.add(new Option(x,x)));c.value=etat(s);c.onchange=()=>{suivi[s.id]=c.value;try{localStorage.setItem("radar-suivi",JSON.stringify(suivi))}catch(e){}rendre()};li.append(g,c);$("liste").append(li)}
+$("plus").hidden=l.length<=max}
+["q","cp","st","g","n"].forEach(i=>$(i).addEventListener("input",()=>{max=40;rendre()}));$("plus").onclick=()=>{max+=40;rendre()};
+$("csv").onclick=()=>{const c=v=>{v=String(v??"");if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+const L=[["Type","Nom","Adresse du bien","Code postal","Surface","Note","Date","Liquidateur","Adresse de courrier","Raison","Suivi"],...filtre().map(s=>[T[s.signal][2],s.nom,s.biens?s.biens.map(b=>b.adresse).join(" / "):s.adresse,s.cp,s.surface,s.note,fr(s.date),s.liquidateur,s.siege,s.raisons.join(" ; "),etat(s)])];
+const a=el("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+L.map(r=>r.map(c).join(";")).join("\r\n")],{type:"text/csv"}));a.download="radar-"+D.genere+".csv";a.click()};
+const n=Object.values(D.ecartes).reduce((a,b)=>a+b,0);
+$("notes").append(el("p","",`${D.dpeLus} diagnostics lus sur ${D.jours} jours, ${n} écartés : ${Object.entries(D.ecartes).map(([k,v])=>v+" "+k).join(", ")}. SCI dissoutes depuis ${D.moisSci} mois.`),
+el("p","","Une alerte n’est pas une certitude : un diagnostic peut servir à une location, et une SCI peut avoir déjà vendu depuis le 1er janvier. Appeler un particulier sans son accord préalable est interdit."),
+el("p","","Le suivi est enregistré uniquement dans ce navigateur. Sources : ADEME, BODACC, DGFiP."));rendre();
+</script></body></html>
